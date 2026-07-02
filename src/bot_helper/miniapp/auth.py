@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import json
 from typing import Any
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote_plus
 
 from bot_helper.core.config import Settings
 
@@ -41,20 +41,7 @@ def verify_init_data(
     if not received_hash:
         raise MiniAppAuthError("initData hash is missing")
 
-    data_check_string = "\n".join(
-        f"{key}={value}" for key, value in sorted(parsed.items())
-    )
-    secret_key = hmac.new(
-        b"WebAppData",
-        settings.telegram_bot_token.encode(),
-        hashlib.sha256,
-    ).digest()
-    calculated_hash = hmac.new(
-        secret_key,
-        data_check_string.encode(),
-        hashlib.sha256,
-    ).hexdigest()
-    if not hmac.compare_digest(calculated_hash, received_hash):
+    if not _hash_matches(init_data, parsed, received_hash, settings.telegram_bot_token):
         raise MiniAppAuthError("initData hash is invalid")
 
     auth_date_raw = parsed.get("auth_date")
@@ -87,3 +74,48 @@ def verify_init_data(
         first_name=user_payload.get("first_name"),
         last_name=user_payload.get("last_name"),
     )
+
+
+def _hash_matches(
+    init_data: str,
+    parsed: dict[str, str],
+    received_hash: str,
+    bot_token: str,
+) -> bool:
+    decoded_data_check_string = "\n".join(
+        f"{key}={value}" for key, value in sorted(parsed.items())
+    )
+    return _compare_hash(
+        decoded_data_check_string,
+        received_hash,
+        bot_token,
+    ) or _compare_hash(
+        _raw_data_check_string(init_data),
+        received_hash,
+        bot_token,
+    )
+
+
+def _compare_hash(data_check_string: str, received_hash: str, bot_token: str) -> bool:
+    secret_key = hmac.new(
+        b"WebAppData",
+        bot_token.encode(),
+        hashlib.sha256,
+    ).digest()
+    calculated_hash = hmac.new(
+        secret_key,
+        data_check_string.encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(calculated_hash, received_hash)
+
+
+def _raw_data_check_string(init_data: str) -> str:
+    pairs: list[tuple[str, str]] = []
+    for part in init_data.split("&"):
+        raw_key, separator, raw_value = part.partition("=")
+        key = unquote_plus(raw_key)
+        if not separator or key in {"hash", "signature"}:
+            continue
+        pairs.append((key, raw_value))
+    return "\n".join(f"{key}={value}" for key, value in sorted(pairs))
