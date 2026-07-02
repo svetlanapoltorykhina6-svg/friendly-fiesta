@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+import logging
+from urllib.parse import parse_qsl
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +13,8 @@ from bot_helper.db.models import User, UserRole
 from bot_helper.db.repositories import UserRepository
 from bot_helper.db.session import async_session_factory
 from bot_helper.miniapp.auth import MiniAppAuthError, verify_init_data
+
+logger = logging.getLogger(__name__)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
@@ -31,6 +35,23 @@ async def get_current_user(
     try:
         telegram_user = verify_init_data(x_telegram_init_data or "", settings)
     except MiniAppAuthError as exc:
+        fields = sorted(
+            key
+            for key, _value in parse_qsl(
+                x_telegram_init_data or "",
+                keep_blank_values=True,
+            )
+        )
+        logger.warning(
+            "miniapp auth header rejected",
+            extra={
+                "event": "miniapp_auth_header_rejected",
+                "component": "miniapp",
+                "reason": str(exc),
+                "init_data_length": len(x_telegram_init_data or ""),
+                "init_data_fields": fields,
+            },
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Telegram initData is invalid",

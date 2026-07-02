@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+import logging
 from pathlib import Path
 from uuid import UUID
+from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
@@ -61,6 +63,7 @@ from bot_helper.services.request_approval import (
 from bot_helper.redis.client import redis_client
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "static" / "miniapp"
 
@@ -80,6 +83,20 @@ async def verify_auth(
     try:
         telegram_user = verify_init_data(payload.init_data, settings)
     except MiniAppAuthError as exc:
+        fields = sorted(
+            key
+            for key, _value in parse_qsl(payload.init_data, keep_blank_values=True)
+        )
+        logger.warning(
+            "miniapp auth rejected",
+            extra={
+                "event": "miniapp_auth_rejected",
+                "component": "miniapp",
+                "reason": str(exc),
+                "init_data_length": len(payload.init_data),
+                "init_data_fields": fields,
+            },
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Telegram initData is invalid",
