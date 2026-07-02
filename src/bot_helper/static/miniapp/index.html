@@ -19,7 +19,7 @@
         <p id="errorText">Откройте Mini App из Telegram-бота.</p>
       </section>
 
-      <section id="bookingView" class="view">
+      <section id="bookingView" class="view auth-required">
         <div class="panel stack">
           <div>
             <h2>Длительность</h2>
@@ -37,7 +37,7 @@
           </div>
         </div>
 
-        <form id="requestForm" class="panel stack">
+        <form id="requestForm" class="panel stack auth-required">
           <label>
             <span>Тема</span>
             <input id="titleInput" maxlength="120" autocomplete="off" required />
@@ -56,7 +56,7 @@
         </form>
       </section>
 
-      <section id="confirmView" class="view hidden">
+      <section id="confirmView" class="view hidden auth-required">
         <div class="panel stack">
           <h2>Проверьте заявку</h2>
           <dl class="summary-list">
@@ -76,7 +76,7 @@
         </div>
       </section>
 
-      <section id="successView" class="view hidden">
+      <section id="successView" class="view hidden auth-required">
         <div class="panel stack center-panel">
           <h2>Заявка отправлена</h2>
           <p>Заявка отправлена на согласование.</p>
@@ -89,14 +89,14 @@
         </div>
       </section>
 
-      <section id="requestsView" class="view hidden">
+      <section id="requestsView" class="view hidden auth-required">
         <div class="panel">
           <h2>Заявки</h2>
           <div id="requestsList" class="request-list"></div>
         </div>
       </section>
 
-      <section id="adminView" class="view hidden">
+      <section id="adminView" class="view hidden auth-required">
         <div class="panel">
           <h2>Админ</h2>
           <div id="adminRequestsList" class="request-list"></div>
@@ -104,7 +104,7 @@
       </section>
     </main>
 
-    <nav class="bottom-tabs">
+    <nav class="bottom-tabs auth-required">
       <button id="bookingTab" class="tab-button active" type="button">Запись</button>
       <button id="requestsTab" class="tab-button" type="button">Заявки</button>
       <button id="adminTab" class="tab-button hidden" type="button">Админ</button>

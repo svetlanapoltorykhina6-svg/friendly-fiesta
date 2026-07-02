@@ -106,6 +106,10 @@ p {
   display: none !important;
 }
 
+body.access-denied .auth-required {
+  display: none !important;
+}
+
 .segmented,
 .date-row,
 .slot-grid {

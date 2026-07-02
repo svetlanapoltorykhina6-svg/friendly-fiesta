@@ -281,6 +281,7 @@ function setTab(name) {
 }
 
 function setError(message) {
+  document.body.classList.add("access-denied");
   els.authState.textContent = "Ошибка";
   els.errorText.textContent = message;
   els.errorView.classList.remove("hidden");
@@ -564,6 +565,8 @@ async function init() {
     method: "POST",
     body: JSON.stringify({ init_data: initData }),
   });
+  document.body.classList.remove("access-denied");
+  els.errorView.classList.add("hidden");
   state.user = auth.user;
   state.config = await api("/miniapp/api/config");
   state.selectedDuration = state.config.default_duration_minutes;
