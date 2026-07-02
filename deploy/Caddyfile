@@ -12,7 +12,9 @@
 	}
 
 	@notMiniApp {
-		not path /miniapp*
+		not {
+			path /miniapp*
+		}
 	}
 	header @notMiniApp X-Frame-Options "DENY"
 
