@@ -37,6 +37,7 @@ def verify_init_data(
 
     parsed = dict(parse_qsl(init_data, keep_blank_values=True))
     received_hash = parsed.pop("hash", None)
+    parsed.pop("signature", None)
     if not received_hash:
         raise MiniAppAuthError("initData hash is missing")
 
@@ -86,4 +87,3 @@ def verify_init_data(
         first_name=user_payload.get("first_name"),
         last_name=user_payload.get("last_name"),
     )
-

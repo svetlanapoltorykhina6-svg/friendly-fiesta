@@ -15,6 +15,7 @@ def signed_init_data(
     token: str,
     user: dict,
     auth_date: int,
+    signature: str | None = None,
 ) -> str:
     payload = {
         "auth_date": str(auth_date),
@@ -34,6 +35,8 @@ def signed_init_data(
         data_check_string.encode(),
         hashlib.sha256,
     ).hexdigest()
+    if signature is not None:
+        payload["signature"] = signature
     return urlencode(payload)
 
 
@@ -74,6 +77,25 @@ def test_rejects_invalid_hash() -> None:
         )
 
 
+def test_ignores_telegram_signature_for_hash_validation() -> None:
+    token = "123456:test-token"
+    now = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
+    init_data = signed_init_data(
+        token=token,
+        user={"id": 42, "first_name": "Test"},
+        auth_date=int(now.timestamp()),
+        signature="telegram-ed25519-signature",
+    )
+
+    user = verify_init_data(
+        init_data,
+        Settings(telegram_bot_token=token),
+        now=now,
+    )
+
+    assert user.telegram_id == 42
+
+
 def test_rejects_expired_init_data() -> None:
     token = "123456:test-token"
     now = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
@@ -89,4 +111,3 @@ def test_rejects_expired_init_data() -> None:
             Settings(telegram_bot_token=token),
             now=now,
         )
-
