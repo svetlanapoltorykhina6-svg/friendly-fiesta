@@ -316,7 +316,7 @@ function renderDurations() {
       state.selectedDuration = duration;
       state.selectedSlot = null;
       renderDurations();
-      await loadSlots();
+      await loadFirstAvailableSlots();
       updateContinueState();
     });
     els.durationList.append(button);
@@ -350,16 +350,48 @@ function renderDates() {
 async function loadSlots() {
   if (!state.selectedDate || !state.selectedDuration) return;
   els.slotList.innerHTML = "";
-  const payload = await api(
-    `/miniapp/api/slots?date=${state.selectedDate}&duration_minutes=${state.selectedDuration}`,
+  const payload = await fetchSlots(state.selectedDate);
+  renderSlots(payload.slots);
+  return payload.slots;
+}
+
+async function loadFirstAvailableSlots() {
+  if (!state.selectedDuration) return;
+  els.slotList.innerHTML = "";
+  const now = new Date();
+  const horizon = state.config.booking_horizon_days;
+  for (let offset = 0; offset <= horizon; offset += 1) {
+    const date = new Date(now);
+    date.setDate(now.getDate() + offset);
+    const value = isoDate(date);
+    const payload = await fetchSlots(value);
+    if (payload.slots.length) {
+      state.selectedDate = value;
+      state.selectedSlot = null;
+      renderDates();
+      renderSlots(payload.slots);
+      return;
+    }
+  }
+  state.selectedSlot = null;
+  renderSlots([]);
+  updateContinueState();
+}
+
+async function fetchSlots(date) {
+  return api(
+    `/miniapp/api/slots?date=${date}&duration_minutes=${state.selectedDuration}`,
   );
-  if (!payload.slots.length) {
+}
+
+function renderSlots(slots) {
+  if (!slots.length) {
     const empty = document.createElement("p");
-    empty.textContent = "Свободных слотов нет.";
+    empty.textContent = "Свободных слотов нет. Выберите другую дату.";
     els.slotList.append(empty);
     return;
   }
-  for (const slot of payload.slots) {
+  for (const slot of slots) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "choice-button";
@@ -575,7 +607,7 @@ async function init() {
   renderDurations();
   renderDates();
   enableAdminTab();
-  await loadSlots();
+  await loadFirstAvailableSlots();
   await loadRequests();
   await loadAdminRequests();
 }
