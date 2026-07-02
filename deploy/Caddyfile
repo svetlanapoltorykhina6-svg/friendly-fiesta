@@ -11,13 +11,6 @@
 		Referrer-Policy "no-referrer"
 	}
 
-	@notMiniApp {
-		not {
-			path /miniapp*
-		}
-	}
-	header @notMiniApp X-Frame-Options "DENY"
-
 	header /miniapp* {
 		Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
 	}

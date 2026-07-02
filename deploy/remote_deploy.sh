@@ -45,6 +45,9 @@ fi
 log "Building and starting production containers"
 docker compose -f "$COMPOSE_FILE" up -d --build backend caddy
 
+log "Reloading reverse proxy"
+docker compose -f "$COMPOSE_FILE" restart caddy
+
 log "Running database migrations"
 docker compose -f "$COMPOSE_FILE" exec -T backend alembic upgrade head
 
