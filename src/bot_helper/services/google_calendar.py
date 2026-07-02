@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from google.auth.transport.requests import Request
+from google.auth.exceptions import RefreshError
 from google.oauth2.credentials import Credentials
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -208,7 +209,22 @@ class GoogleCalendarClient:
             return credentials
 
         if credentials.expired and credentials.refresh_token:
-            credentials.refresh(Request())
+            try:
+                credentials.refresh(Request())
+            except RefreshError as exc:
+                logger.exception(
+                    "google oauth token refresh failed",
+                    extra={
+                        "event": "google_oauth_token_refresh_failed",
+                        "component": "google_calendar",
+                        "error_code": exc.__class__.__name__,
+                    },
+                )
+                raise GoogleCalendarConfigurationError(
+                    "OAuth-токен Google устарел или был отозван. "
+                    "Нужно заново пройти авторизацию Google Calendar: "
+                    "venv/bin/python -m bot_helper.scripts.google_oauth_authorize"
+                ) from exc
             try:
                 token_file.parent.mkdir(parents=True, exist_ok=True)
                 token_file.write_text(credentials.to_json(), encoding="utf-8")

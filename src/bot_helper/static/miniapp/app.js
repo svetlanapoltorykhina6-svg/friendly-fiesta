@@ -80,7 +80,14 @@ async function api(path, options = {}) {
   });
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `HTTP ${response.status}`);
+    let message = text || `HTTP ${response.status}`;
+    try {
+      const payload = JSON.parse(text);
+      message = payload.detail || message;
+    } catch (_error) {
+      // Keep the raw response text.
+    }
+    throw new Error(message);
   }
   return response.json();
 }
@@ -562,8 +569,8 @@ async function processAdminRequest(requestId, action) {
     await api(`/miniapp/api/admin/requests/${requestId}/${action}`, { method: "POST" });
     await loadAdminRequests();
     await loadRequests();
-  } catch (_error) {
-    alert("Не удалось обработать заявку.");
+  } catch (error) {
+    alert(error.message || "Не удалось обработать заявку.");
   }
 }
 

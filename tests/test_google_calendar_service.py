@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+from google.auth.exceptions import RefreshError
 import pytest
 
 from bot_helper.core.config import Settings
@@ -107,4 +108,36 @@ def test_oauth_refresh_write_failure_reports_configuration_error(
     )
 
     with pytest.raises(GoogleCalendarConfigurationError, match="не удалось сохранить"):
+        client._load_oauth_credentials()
+
+
+def test_oauth_refresh_failure_reports_reauthorization_required(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    token_file = tmp_path / "google-oauth-token.json"
+    token_file.write_text("{}", encoding="utf-8")
+
+    class FakeCredentials:
+        valid = False
+        expired = True
+        refresh_token = "refresh-token"
+
+        def refresh(self, request) -> None:
+            raise RefreshError("invalid_grant")
+
+    monkeypatch.setattr(
+        "bot_helper.services.google_calendar.Credentials.from_authorized_user_file",
+        lambda *args, **kwargs: FakeCredentials(),
+    )
+
+    client = GoogleCalendarClient(
+        Settings(
+            use_google_calendar_service_account=False,
+            google_oauth_token_file=str(token_file),
+            google_oauth_client_file="client.json",
+        )
+    )
+
+    with pytest.raises(GoogleCalendarConfigurationError, match="заново пройти"):
         client._load_oauth_credentials()
