@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index
+from sqlalchemy import Enum as SqlEnum
 from sqlalchemy import Integer, String, Text, Time, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -28,6 +29,10 @@ class MeetingRequestStatus(StrEnum):
     CANCELLED_BY_ADMIN = "cancelled_by_admin"
     CONFLICT = "conflict"
     FAILED = "failed"
+
+
+def enum_values(enum_class: type[StrEnum]) -> list[str]:
+    return [item.value for item in enum_class]
 
 
 class TimestampMixin:
@@ -55,7 +60,11 @@ class User(TimestampMixin, Base):
     display_first_name: Mapped[str | None] = mapped_column(String(80))
     display_last_name: Mapped[str | None] = mapped_column(String(80))
     email: Mapped[str | None] = mapped_column(String(320))
-    role: Mapped[UserRole] = mapped_column(default=UserRole.CLIENT, nullable=False)
+    role: Mapped[UserRole] = mapped_column(
+        SqlEnum(UserRole, name="userrole", values_callable=enum_values),
+        default=UserRole.CLIENT,
+        nullable=False,
+    )
     is_allowed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     meeting_requests: Mapped[list[MeetingRequest]] = relationship(
@@ -72,6 +81,11 @@ class MeetingRequest(TimestampMixin, Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     status: Mapped[MeetingRequestStatus] = mapped_column(
+        SqlEnum(
+            MeetingRequestStatus,
+            name="meetingrequeststatus",
+            values_callable=enum_values,
+        ),
         default=MeetingRequestStatus.DRAFT,
         nullable=False,
     )
