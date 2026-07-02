@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import logging
+from uuid import UUID
 
 from aiogram import Dispatcher, F, Router
 from aiogram.filters import Command, CommandStart
@@ -21,6 +22,7 @@ from bot_helper.bot.keyboards import (
 )
 from bot_helper.bot.states import ScheduleMeetingStates
 from bot_helper.core.config import Settings
+from bot_helper.db.session import async_session_factory
 from bot_helper.services.exceptions import ValidationError
 from bot_helper.services.google_calendar import (
     GoogleCalendarClient,
@@ -32,6 +34,17 @@ from bot_helper.services.meeting_requests import (
     validate_description,
     validate_email,
     validate_title,
+)
+from bot_helper.services.notifications import (
+    format_meeting_request_for_user,
+    local_start_end,
+    format_date_label,
+    format_time_range,
+)
+from bot_helper.services.request_approval import (
+    MeetingRequestAlreadyProcessedError,
+    MeetingRequestApprovalService,
+    MeetingRequestNotFoundError,
 )
 
 logger = logging.getLogger("bot_helper.telegram")
@@ -54,6 +67,10 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
     flow_context = LocalFlowContext(settings)
     google_calendar_client = GoogleCalendarClient(settings)
     router = Router(name="base")
+    miniapp_url = f"{settings.app_base_url.rstrip('/')}/miniapp/"
+
+    def menu_keyboard():
+        return main_menu_keyboard(miniapp_url)
 
     async def ensure_allowed_message(message: Message) -> bool:
         telegram_id = message.from_user.id if message.from_user else None
@@ -84,7 +101,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         await state.clear()
         await message.answer(
             "Бот запущен. Выберите действие.",
-            reply_markup=main_menu_keyboard(),
+            reply_markup=menu_keyboard(),
         )
 
     @router.message(Command("help"))
@@ -106,12 +123,18 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
             reply_markup=duration_keyboard(settings.allowed_meeting_durations),
         )
 
+    @router.message(Command("app"))
+    async def app_command(message: Message) -> None:
+        if not await ensure_allowed_message(message):
+            return
+        await message.answer("Откройте Mini App для записи:", reply_markup=menu_keyboard())
+
     @router.message(Command("cancel"))
     async def cancel_command(message: Message, state: FSMContext) -> None:
         if not await ensure_allowed_message(message):
             return
         await state.clear()
-        await message.answer("Сценарий отменен.", reply_markup=main_menu_keyboard())
+        await message.answer("Сценарий отменен.", reply_markup=menu_keyboard())
 
     @router.callback_query(F.data == "help")
     async def help_callback(callback: CallbackQuery) -> None:
@@ -146,7 +169,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         if not slots:
             await callback.message.edit_text(
                 "Свободных слотов пока нет. Попробуйте позже.",
-                reply_markup=main_menu_keyboard(),
+                reply_markup=menu_keyboard(),
             )
             await callback.answer()
             return
@@ -295,7 +318,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
             await state.clear()
             await callback.message.edit_text(
                 "Слот больше недоступен. Начните запись заново.",
-                reply_markup=main_menu_keyboard(),
+                reply_markup=menu_keyboard(),
             )
             await callback.answer()
             return
@@ -320,7 +343,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         await state.clear()
         await callback.message.edit_text(
             "Заявка отправлена на согласование. Я сообщу, когда встреча будет подтверждена.",
-            reply_markup=main_menu_keyboard(),
+            reply_markup=menu_keyboard(),
         )
         await notify_admins(callback, settings, stored_request)
         await callback.answer()
@@ -367,7 +390,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         request_id = callback.data.rsplit(":", maxsplit=1)[1]
         request_data = flow_context.get_request(request_id)
         if request_data is None:
-            await callback.answer("Заявка не найдена. Возможно, бот был перезапущен.", show_alert=True)
+            await approve_db_request(callback, request_id)
             return
         if request_data.get("status") != "pending":
             await callback.answer("Эта заявка уже обработана.", show_alert=True)
@@ -462,7 +485,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
             f"Тема: {request_data['title']}\n"
             f"{calendar_status}\n"
             f"{attendee_status}",
-            reply_markup=main_menu_keyboard(),
+            reply_markup=menu_keyboard(),
         )
         await callback.answer("Заявка согласована.")
 
@@ -475,7 +498,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         request_id = callback.data.rsplit(":", maxsplit=1)[1]
         request_data = flow_context.get_request(request_id)
         if request_data is None:
-            await callback.answer("Заявка не найдена. Возможно, бот был перезапущен.", show_alert=True)
+            await reject_db_request(callback, request_id)
             return
         if request_data.get("status") != "pending":
             await callback.answer("Эта заявка уже обработана.", show_alert=True)
@@ -497,7 +520,129 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
             f"Время: {request_data['local_start']}–{request_data['local_end']}\n"
             f"Длительность: {request_data['duration_minutes']} минут\n"
             f"Тема: {request_data['title']}",
-            reply_markup=main_menu_keyboard(),
+            reply_markup=menu_keyboard(),
+        )
+        await callback.answer("Заявка отклонена.")
+
+    async def approve_db_request(callback: CallbackQuery, request_id: str) -> None:
+        try:
+            parsed_request_id = UUID(request_id)
+        except ValueError:
+            await callback.answer(
+                "Заявка не найдена. Возможно, бот был перезапущен.",
+                show_alert=True,
+            )
+            return
+
+        async with async_session_factory() as session:
+            service = MeetingRequestApprovalService(
+                settings,
+                session,
+                google_calendar_client,
+            )
+            try:
+                approval = await service.approve(parsed_request_id)
+                await session.commit()
+            except MeetingRequestNotFoundError:
+                await callback.answer("Заявка не найдена.", show_alert=True)
+                return
+            except MeetingRequestAlreadyProcessedError:
+                await callback.answer("Эта заявка уже обработана.", show_alert=True)
+                return
+            except GoogleCalendarConfigurationError as exc:
+                await session.rollback()
+                await callback.answer("Не хватает настроек Google Calendar.", show_alert=True)
+                await callback.message.answer(
+                    "Не удалось согласовать заявку: не настроена интеграция с Google Calendar.\n\n"
+                    f"{exc}\n\n"
+                    "После настройки .env нажмите «Согласовать» еще раз.",
+                    reply_markup=admin_request_keyboard(request_id),
+                )
+                return
+            except GoogleCalendarError as exc:
+                await session.rollback()
+                await callback.answer("Google Calendar вернул ошибку.", show_alert=True)
+                await callback.message.answer(
+                    "Не удалось создать событие в Google Calendar.\n\n"
+                    f"{exc}\n\n"
+                    "Заявка оставлена в ожидании, можно повторить согласование после исправления настроек.",
+                    reply_markup=admin_request_keyboard(request_id),
+                )
+                return
+
+        meeting_request = approval.meeting_request
+        start_local, end_local = local_start_end(
+            meeting_request,
+            settings.default_timezone,
+        )
+        calendar_status = (
+            f"Google Meet: {meeting_request.google_meet_link}"
+            if meeting_request.google_meet_link
+            else "Google Meet: ссылка не получена от Google Calendar"
+        )
+        await callback.message.edit_text(
+            "Заявка согласована.\n\n"
+            f"Источник: Mini App\n"
+            f"Дата: {format_date_label(start_local)}\n"
+            f"Время: {format_time_range(start_local, end_local)}\n"
+            f"Длительность: {meeting_request.duration_minutes} минут\n"
+            f"Тема: {meeting_request.title}\n"
+            f"Email: {meeting_request.email}\n"
+            f"{calendar_status}"
+        )
+        await callback.bot.send_message(
+            meeting_request.user.telegram_id,
+            "Встреча подтверждена.\n\n"
+            f"{format_meeting_request_for_user(meeting_request, settings.default_timezone)}\n"
+            f"{calendar_status}",
+            reply_markup=menu_keyboard(),
+        )
+        await callback.answer("Заявка согласована.")
+
+    async def reject_db_request(callback: CallbackQuery, request_id: str) -> None:
+        try:
+            parsed_request_id = UUID(request_id)
+        except ValueError:
+            await callback.answer(
+                "Заявка не найдена. Возможно, бот был перезапущен.",
+                show_alert=True,
+            )
+            return
+
+        async with async_session_factory() as session:
+            service = MeetingRequestApprovalService(
+                settings,
+                session,
+                google_calendar_client,
+            )
+            try:
+                meeting_request = await service.reject(parsed_request_id)
+                await session.commit()
+            except MeetingRequestNotFoundError:
+                await callback.answer("Заявка не найдена.", show_alert=True)
+                return
+            except MeetingRequestAlreadyProcessedError:
+                await callback.answer("Эта заявка уже обработана.", show_alert=True)
+                return
+
+        start_local, end_local = local_start_end(
+            meeting_request,
+            settings.default_timezone,
+        )
+        await callback.message.edit_text(
+            "Заявка отклонена.\n\n"
+            f"Источник: Mini App\n"
+            f"Дата: {format_date_label(start_local)}\n"
+            f"Время: {format_time_range(start_local, end_local)}\n"
+            f"Длительность: {meeting_request.duration_minutes} минут\n"
+            f"Тема: {meeting_request.title}\n"
+            f"Email: {meeting_request.email}"
+        )
+        await callback.bot.send_message(
+            meeting_request.user.telegram_id,
+            "Заявка на встречу отклонена.\n\n"
+            f"{format_meeting_request_for_user(meeting_request, settings.default_timezone)}",
+            reply_markup=menu_keyboard(),
         )
         await callback.answer("Заявка отклонена.")
 
@@ -517,7 +662,7 @@ def create_dispatcher(settings: Settings) -> Dispatcher:
         if not await ensure_allowed_callback(callback):
             return
         await state.clear()
-        await callback.message.edit_text("Сценарий отменен.", reply_markup=main_menu_keyboard())
+        await callback.message.edit_text("Сценарий отменен.", reply_markup=menu_keyboard())
         await callback.answer()
 
     dispatcher = Dispatcher(storage=MemoryStorage())

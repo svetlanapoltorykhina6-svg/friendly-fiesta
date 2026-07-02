@@ -64,6 +64,29 @@ async def test_builds_pending_request_and_holds_slot() -> None:
 
 
 @pytest.mark.asyncio
+async def test_builds_pending_request_with_selected_duration() -> None:
+    service, _ = make_request_service()
+    user_id = uuid4()
+    now = datetime(2026, 6, 22, 6, 0, tzinfo=UTC)
+    start_at = datetime(2026, 6, 22, 8, 0, tzinfo=UTC)
+
+    request = await service.build_pending_request(
+        MeetingRequestCreate(
+            user_id=user_id,
+            title="Тестовая встреча",
+            email="user@example.com",
+            start_at=start_at,
+            duration_minutes=60,
+        ),
+        now=now,
+    )
+
+    assert request.duration_minutes == 60
+    assert request.end_at == datetime(2026, 6, 22, 9, 0, tzinfo=UTC)
+    assert request.idempotency_key.endswith(":60")
+
+
+@pytest.mark.asyncio
 async def test_rejects_unavailable_slot() -> None:
     busy = [
         TimeInterval(

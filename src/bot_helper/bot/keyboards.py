@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from bot_helper.services.availability import AvailableSlot
@@ -19,9 +19,14 @@ WEEKDAY_LABELS = {
 }
 
 
-def main_menu_keyboard() -> InlineKeyboardMarkup:
+def main_menu_keyboard(miniapp_url: str | None = None) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.button(text="Запланировать встречу", callback_data="schedule:start")
+    if miniapp_url:
+        builder.button(
+            text="Открыть Mini App",
+            web_app=WebAppInfo(url=miniapp_url),
+        )
     builder.button(text="Помощь", callback_data="help")
     builder.adjust(1)
     return builder.as_markup()

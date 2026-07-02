@@ -15,6 +15,16 @@ def test_health_returns_ok() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_miniapp_static_page_is_served() -> None:
+    app = create_app(Settings())
+
+    with TestClient(app) as client:
+        response = client.get("/miniapp/")
+
+    assert response.status_code == 200
+    assert "Запись на встречу" in response.text
+
+
 def test_ready_returns_ok_when_dependencies_are_available(monkeypatch) -> None:
     async def check_ok() -> None:
         return None

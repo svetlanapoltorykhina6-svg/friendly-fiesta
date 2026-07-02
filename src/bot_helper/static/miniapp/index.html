@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Запись на встречу</title>
+    <link rel="stylesheet" href="/miniapp/static/app.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar">
+        <h1>Запись на встречу</h1>
+        <div id="authState" class="state-pill">Загрузка</div>
+      </section>
+
+      <section id="errorView" class="panel hidden">
+        <h2>Нет доступа</h2>
+        <p id="errorText">Откройте Mini App из Telegram-бота.</p>
+      </section>
+
+      <section id="bookingView" class="view">
+        <div class="panel stack">
+          <div>
+            <h2>Длительность</h2>
+            <div id="durationList" class="segmented"></div>
+          </div>
+
+          <div>
+            <h2>Дата</h2>
+            <div id="dateList" class="date-row"></div>
+          </div>
+
+          <div>
+            <h2>Время</h2>
+            <div id="slotList" class="slot-grid"></div>
+          </div>
+        </div>
+
+        <form id="requestForm" class="panel stack">
+          <label>
+            <span>Тема</span>
+            <input id="titleInput" maxlength="120" autocomplete="off" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input id="emailInput" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span>Описание</span>
+            <textarea id="descriptionInput" maxlength="2000" rows="4"></textarea>
+          </label>
+          <button id="continueButton" class="primary-button" type="submit" disabled>
+            Продолжить
+          </button>
+        </form>
+      </section>
+
+      <section id="confirmView" class="view hidden">
+        <div class="panel stack">
+          <h2>Проверьте заявку</h2>
+          <dl class="summary-list">
+            <div><dt>Дата</dt><dd id="confirmDate"></dd></div>
+            <div><dt>Время</dt><dd id="confirmTime"></dd></div>
+            <div><dt>Длительность</dt><dd id="confirmDuration"></dd></div>
+            <div><dt>Тема</dt><dd id="confirmTitle"></dd></div>
+            <div><dt>Email</dt><dd id="confirmEmail"></dd></div>
+            <div><dt>Описание</dt><dd id="confirmDescription"></dd></div>
+          </dl>
+          <button id="submitRequestButton" class="primary-button" type="button">
+            Отправить заявку
+          </button>
+          <button id="editRequestButton" class="ghost-button" type="button">
+            Изменить
+          </button>
+        </div>
+      </section>
+
+      <section id="successView" class="view hidden">
+        <div class="panel stack center-panel">
+          <h2>Заявка отправлена</h2>
+          <p>Заявка отправлена на согласование.</p>
+          <button id="goRequestsButton" class="primary-button" type="button">
+            Заявки
+          </button>
+          <button id="closeButton" class="ghost-button" type="button">
+            Закрыть
+          </button>
+        </div>
+      </section>
+
+      <section id="requestsView" class="view hidden">
+        <div class="panel">
+          <h2>Заявки</h2>
+          <div id="requestsList" class="request-list"></div>
+        </div>
+      </section>
+
+      <section id="adminView" class="view hidden">
+        <div class="panel">
+          <h2>Админ</h2>
+          <div id="adminRequestsList" class="request-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-tabs">
+      <button id="bookingTab" class="tab-button active" type="button">Запись</button>
+      <button id="requestsTab" class="tab-button" type="button">Заявки</button>
+      <button id="adminTab" class="tab-button hidden" type="button">Админ</button>
+    </nav>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <h2>Отменить заявку?</h2>
+        <div class="modal-actions">
+          <button id="confirmCancelButton" class="danger-button" type="button">Отменить</button>
+          <button id="dismissModalButton" class="ghost-button" type="button">Назад</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/miniapp/static/app.js"></script>
+  </body>
+</html>

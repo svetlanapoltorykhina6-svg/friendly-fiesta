@@ -5,6 +5,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot_helper.db.models import MeetingRequest, MeetingRequestStatus, Setting, User
@@ -33,6 +34,42 @@ class MeetingRequestRepository:
     async def get_by_id(self, request_id: UUID) -> MeetingRequest | None:
         result = await self.session.execute(
             select(MeetingRequest).where(MeetingRequest.id == request_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_by_id_with_user(self, request_id: UUID) -> MeetingRequest | None:
+        result = await self.session.execute(
+            select(MeetingRequest)
+            .options(selectinload(MeetingRequest.user))
+            .where(MeetingRequest.id == request_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def list_by_user(self, user_id: UUID) -> list[MeetingRequest]:
+        result = await self.session.execute(
+            select(MeetingRequest)
+            .where(MeetingRequest.user_id == user_id)
+            .order_by(MeetingRequest.start_at.desc(), MeetingRequest.created_at.desc())
+        )
+        return list(result.scalars())
+
+    async def list_by_status(
+        self,
+        status: MeetingRequestStatus,
+    ) -> list[MeetingRequest]:
+        result = await self.session.execute(
+            select(MeetingRequest)
+            .options(selectinload(MeetingRequest.user))
+            .where(MeetingRequest.status == status)
+            .order_by(MeetingRequest.start_at.asc(), MeetingRequest.created_at.asc())
+        )
+        return list(result.scalars())
+
+    async def get_by_idempotency_key(self, idempotency_key: str) -> MeetingRequest | None:
+        result = await self.session.execute(
+            select(MeetingRequest).where(
+                MeetingRequest.idempotency_key == idempotency_key
+            )
         )
         return result.scalar_one_or_none()
 

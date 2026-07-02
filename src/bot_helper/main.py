@@ -4,6 +4,7 @@ import logging
 
 from aiogram import Bot
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from bot_helper.api.middleware import CorrelationIdMiddleware
 from bot_helper.api.routes import router
@@ -11,6 +12,7 @@ from bot_helper.bot.dispatcher import create_dispatcher
 from bot_helper.core.config import Settings, get_settings
 from bot_helper.core.logging import setup_logging
 from bot_helper.db.session import close_database
+from bot_helper.miniapp.routes import STATIC_DIR, router as miniapp_router
 from bot_helper.redis.client import close_redis
 
 
@@ -58,6 +60,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_middleware(CorrelationIdMiddleware)
     app.include_router(router)
+    app.include_router(miniapp_router)
+    app.mount(
+        "/miniapp/static",
+        StaticFiles(directory=STATIC_DIR),
+        name="miniapp-static",
+    )
     return app
 
 

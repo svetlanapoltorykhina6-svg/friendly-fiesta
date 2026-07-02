@@ -27,6 +27,7 @@ class MeetingRequestCreate:
     title: str
     email: str
     start_at: datetime
+    duration_minutes: int | None = None
     description: str | None = None
     timezone: str | None = None
 
@@ -144,16 +145,22 @@ class MeetingRequestService:
         data: MeetingRequestCreate,
         *,
         now: datetime | None = None,
+        pending_intervals: list[TimeInterval] | None = None,
     ) -> MeetingRequest:
         title = validate_title(data.title)
         email = validate_email(data.email)
         description = validate_description(data.description)
+        duration_minutes = validate_duration(
+            data.duration_minutes or self.settings.meeting_duration_minutes,
+            self.settings.allowed_meeting_durations,
+        )
         start_at = ensure_utc(data.start_at)
-        end_at = start_at + timedelta(minutes=self.settings.meeting_duration_minutes)
+        end_at = start_at + timedelta(minutes=duration_minutes)
 
         is_available = await self.availability_service.is_slot_available(
             start_at,
             now=now,
+            pending_intervals=pending_intervals,
         )
         if not is_available:
             logger.warning(
@@ -162,7 +169,7 @@ class MeetingRequestService:
                     "event": "slot_unavailable_before_request_creation",
                     "component": "meeting_requests",
                     "start_at": start_at.isoformat(),
-                    "duration_minutes": self.settings.meeting_duration_minutes,
+                    "duration_minutes": duration_minutes,
                 },
             )
             raise SlotUnavailableError("Selected slot is not available")
@@ -181,9 +188,9 @@ class MeetingRequestService:
             start_at=start_at,
             end_at=end_at,
             timezone=data.timezone or self.settings.default_timezone,
-            duration_minutes=self.settings.meeting_duration_minutes,
+            duration_minutes=duration_minutes,
             google_calendar_id=self.settings.google_calendar_id,
-            idempotency_key=f"{data.user_id}:{start_at.isoformat()}",
+            idempotency_key=f"miniapp:{data.user_id}:{start_at.isoformat()}:{duration_minutes}",
             pending_hold_key=hold_key,
         )
 
@@ -194,7 +201,7 @@ class MeetingRequestService:
                 "component": "meeting_requests",
                 "user_id": str(data.user_id),
                 "start_at": start_at.isoformat(),
-                "duration_minutes": self.settings.meeting_duration_minutes,
+                "duration_minutes": duration_minutes,
             },
         )
         return request
@@ -223,3 +230,9 @@ def validate_description(value: str | None) -> str | None:
     if len(normalized) > 2000:
         raise ValidationError("Description is too long")
     return normalized
+
+
+def validate_duration(value: int, allowed_values: list[int]) -> int:
+    if value not in allowed_values:
+        raise ValidationError("Duration is not allowed")
+    return value
