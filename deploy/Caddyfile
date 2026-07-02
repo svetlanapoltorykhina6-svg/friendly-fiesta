@@ -8,8 +8,16 @@
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
 		Referrer-Policy "no-referrer"
+	}
+
+	@notMiniApp {
+		not path /miniapp*
+	}
+	header @notMiniApp X-Frame-Options "DENY"
+
+	header /miniapp* {
+		Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
 	}
 
 	reverse_proxy backend:8000

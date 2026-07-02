@@ -43,7 +43,7 @@ if [ -n "$EXPECTED_COMMIT" ]; then
 fi
 
 log "Building and starting production containers"
-docker compose -f "$COMPOSE_FILE" up -d --build backend
+docker compose -f "$COMPOSE_FILE" up -d --build backend caddy
 
 log "Running database migrations"
 docker compose -f "$COMPOSE_FILE" exec -T backend alembic upgrade head
