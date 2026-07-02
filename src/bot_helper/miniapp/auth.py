@@ -37,7 +37,6 @@ def verify_init_data(
 
     parsed = dict(parse_qsl(init_data, keep_blank_values=True))
     received_hash = parsed.pop("hash", None)
-    parsed.pop("signature", None)
     if not received_hash:
         raise MiniAppAuthError("initData hash is missing")
 
@@ -115,7 +114,7 @@ def _raw_data_check_string(init_data: str) -> str:
     for part in init_data.split("&"):
         raw_key, separator, raw_value = part.partition("=")
         key = unquote_plus(raw_key)
-        if not separator or key in {"hash", "signature"}:
+        if not separator or key == "hash":
             continue
         pairs.append((key, raw_value))
     return "\n".join(f"{key}={value}" for key, value in sorted(pairs))

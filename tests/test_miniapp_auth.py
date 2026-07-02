@@ -22,6 +22,8 @@ def signed_init_data(
         "query_id": "test-query",
         "user": json.dumps(user, separators=(",", ":")),
     }
+    if signature is not None:
+        payload["signature"] = signature
     data_check_string = "\n".join(
         f"{key}={value}" for key, value in sorted(payload.items())
     )
@@ -35,8 +37,6 @@ def signed_init_data(
         data_check_string.encode(),
         hashlib.sha256,
     ).hexdigest()
-    if signature is not None:
-        payload["signature"] = signature
     return urlencode(payload)
 
 
@@ -77,7 +77,7 @@ def test_rejects_invalid_hash() -> None:
         )
 
 
-def test_ignores_telegram_signature_for_hash_validation() -> None:
+def test_includes_telegram_signature_for_hash_validation() -> None:
     token = "123456:test-token"
     now = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
     init_data = signed_init_data(
