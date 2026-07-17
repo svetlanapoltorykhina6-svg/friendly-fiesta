@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЕГЭ Вайб</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --surface-soft: #edf3f0;
+      --ink: #171b26;
+      --muted: #687487;
+      --line: #dfe6ee;
+      --teal: #0d8f8a;
+      --teal-dark: #075e61;
+      --coral: #d95d4f;
+      --gold: #e8af32;
+      --green: #318b5b;
+      --blue: #4869b1;
+      --berry: #7d4e8d;
+      --shadow: 0 16px 36px rgba(24, 33, 47, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, #fbfcfd 0%, var(--bg) 42%, #eef3f6 100%);
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    i[data-lucide]::before {
+      content: "◆";
+      font-style: normal;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .app-shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0 16px;
+      background: rgba(246, 248, 251, 0.92);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--ink), var(--teal-dark));
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 10px 18px rgba(7, 94, 97, 0.18);
+    }
+
+    .brand-title {
+      display: grid;
+      gap: 1px;
+    }
+
+    .brand-title strong {
+      font-size: 15px;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .icon-btn,
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn,
+    .tab-btn {
+      border: 0;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 42px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .primary-btn {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(15, 139, 141, 0.2);
+    }
+
+    .secondary-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--teal-dark);
+      font-weight: 700;
+    }
+
+    .primary-btn:active,
+    .secondary-btn:active,
+    .ghost-btn:active,
+    .icon-btn:active,
+    .tab-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 24px 0 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+      align-content: center;
+      border: 1px solid rgba(13, 143, 138, 0.14);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff5d8;
+      color: #8a5e00;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(30px, 6vw, 54px);
+      line-height: 1;
+      max-width: 760px;
+    }
+
+    h2 {
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    h3 {
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 640px;
+    }
+
+    .story {
+      display: grid;
+      gap: 12px;
+      line-height: 1.62;
+      color: #3b4655;
+      font-size: 15px;
+    }
+
+    .method-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .method-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfd;
+    }
+
+    .method-item i {
+      color: var(--teal-dark);
+      margin-top: 2px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-photo {
+      min-height: 320px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      background: #d9e9ee;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-badge {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .badge-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .metric,
+    .action-card,
+    .review-card,
+    .lesson-card,
+    .quiz-card,
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .accent-card {
+      border-top: 4px solid var(--teal);
+    }
+
+    .metric {
+      display: grid;
+      gap: 6px;
+    }
+
+    .metric strong {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .metric span,
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+    }
+
+    .action-card {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-height: 180px;
+    }
+
+    .navigator-card {
+      min-height: 150px;
+      border-color: rgba(13, 143, 138, 0.28);
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbfa 100%);
+    }
+
+    .card-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--teal-dark);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 12px;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-cell {
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .time-cell strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .time-cell span {
+      display: block;
+      margin-top: 5px;
+      color: #b8c0ce;
+      font-size: 11px;
+    }
+
+    .score-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .range-line {
+      display: grid;
+      gap: 7px;
+    }
+
+    .range-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .score-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .score-result strong {
+      font-size: 34px;
+    }
+
+    .lesson-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius);
+      min-height: 42px;
+      font-weight: 800;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--teal);
+      background: #e7f4f4;
+      color: var(--teal-dark);
+    }
+
+    .review-card {
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stars {
+      color: #d99000;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .quiz-option.correct {
+      border-color: var(--green);
+      background: #eaf7ef;
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--coral);
+      background: #fff0ee;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: end;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(24, 33, 47, 0.42);
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 70;
+      transform: translateX(-50%) translateY(80px);
+      transition: transform 0.2s ease;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      max-width: calc(100% - 32px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .pet-widget {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 68;
+      display: grid;
+      grid-template-columns: auto minmax(150px, 230px);
+      gap: 10px;
+      align-items: end;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .pet-widget.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pet-bubble {
+      position: relative;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .pet-bubble::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      bottom: 14px;
+      width: 12px;
+      height: 12px;
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      transform: rotate(45deg);
+    }
+
+    .pet {
+      position: relative;
+      width: 82px;
+      height: 92px;
+      transform-origin: center bottom;
+      filter: drop-shadow(0 14px 18px rgba(24, 33, 47, 0.18));
+    }
+
+    .pet-body {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 60px;
+      border: 2px solid #8c5a2b;
+      border-radius: 26px 26px 20px 20px;
+      background:
+        radial-gradient(circle at 26% 34%, rgba(255, 255, 255, 0.55) 0 9px, transparent 10px),
+        linear-gradient(180deg, #ffd28f 0%, #f4a64f 100%);
+    }
+
+    .pet-face {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 38px;
+      height: 24px;
+    }
+
+    .pet-face::before,
+    .pet-face::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 6px;
+      height: 8px;
+      border-radius: 999px;
+      background: #233044;
+      animation: petBlink 4s infinite;
+    }
+
+    .pet-face::before {
+      left: 0;
+    }
+
+    .pet-face::after {
+      right: 0;
+    }
+
+    .pet-mouth {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      width: 18px;
+      height: 8px;
+      border-bottom: 2px solid #233044;
+      border-radius: 0 0 999px 999px;
+      transform: translateX(-50%);
+    }
+
+    .pet-mouth::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 8px;
+      height: 6px;
+      border-radius: 60% 60% 70% 70%;
+      background: #d96b7b;
+      transform: translateX(-50%);
+    }
+
+    .pet-ear {
+      position: absolute;
+      top: 13px;
+      width: 26px;
+      height: 28px;
+      border: 2px solid #8c5a2b;
+      background: linear-gradient(145deg, #ffd28f 0%, #f4a64f 72%);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .pet-ear.left {
+      left: 8px;
+      transform: rotate(-22deg);
+    }
+
+    .pet-ear.right {
+      right: 8px;
+      transform: rotate(22deg);
+    }
+
+    .pet-arm {
+      position: absolute;
+      top: 54px;
+      width: 18px;
+      height: 30px;
+      border: 2px solid #8c5a2b;
+      border-radius: 999px;
+      background: #ffd28f;
+      transform-origin: top center;
+    }
+
+    .pet-arm.left {
+      left: 0;
+      transform: rotate(24deg);
+    }
+
+    .pet-arm.right {
+      right: 0;
+      transform: rotate(-24deg);
+    }
+
+    .pet-arm::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 5px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(140, 90, 43, 0.45);
+    }
+
+    .pet-tail {
+      position: absolute;
+      right: 0;
+      bottom: 16px;
+      width: 34px;
+      height: 42px;
+      border: 7px solid #f4a64f;
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 999px 0 0;
+      transform: rotate(20deg);
+      transform-origin: left bottom;
+      z-index: -1;
+    }
+
+    .pet-tail::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: -7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #8c5a2b;
+    }
+
+    .pet-whiskers {
+      position: absolute;
+      left: 13px;
+      right: 13px;
+      top: 53px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .pet-whiskers::before,
+    .pet-whiskers::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 18px;
+      height: 12px;
+      border-top: 2px solid rgba(35, 48, 68, 0.72);
+      border-bottom: 2px solid rgba(35, 48, 68, 0.72);
+    }
+
+    .pet-whiskers::before {
+      left: 0;
+      transform: rotate(8deg);
+    }
+
+    .pet-whiskers::after {
+      right: 0;
+      transform: rotate(-8deg);
+    }
+
+    .pet-keyboard {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: -8px;
+      height: 14px;
+      border: 1px solid #b8c5d5;
+      border-radius: 5px;
+      background: #fff;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .pet-keyboard::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 5px;
+      height: 3px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        #9aa7b7 0 5px,
+        transparent 5px 8px
+      );
+    }
+
+    .pet-widget.typing .pet-keyboard {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pet-widget.typing .pet-arm.left,
+    .pet-widget.typing .pet-arm.right {
+      animation: petTyping 0.22s infinite alternate;
+    }
+
+    .pet-widget.attention .pet,
+    .pet-widget.success .pet {
+      animation: petRise 0.65s ease both;
+    }
+
+    .pet-widget.attention .pet-arm.right,
+    .pet-widget.success .pet-arm.right {
+      animation: petWave 0.55s ease-in-out 4;
+    }
+
+    .pet-widget.success .pet-body {
+      background:
+        radial-gradient(circle at 26% 34%, rgba(255, 255, 255, 0.6) 0 9px, transparent 10px),
+        linear-gradient(180deg, #ffe0a8 0%, #53cf88 100%);
+    }
+
+    .pet-widget.success .pet-bubble {
+      border-color: rgba(49, 139, 91, 0.35);
+    }
+
+    @keyframes petTyping {
+      from {
+        transform: rotate(16deg) translateY(0);
+      }
+      to {
+        transform: rotate(-8deg) translateY(3px);
+      }
+    }
+
+    @keyframes petRise {
+      0% {
+        transform: translateY(22px) scale(0.96);
+      }
+      65% {
+        transform: translateY(-8px) scale(1.02);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes petWave {
+      0%, 100% {
+        transform: rotate(-24deg);
+      }
+      50% {
+        transform: rotate(-72deg) translateY(-4px);
+      }
+    }
+
+    @keyframes petBlink {
+      0%, 92%, 100% {
+        transform: scaleY(1);
+      }
+      95% {
+        transform: scaleY(0.15);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .dashboard,
+      .grid.two,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-photo {
+        min-height: 240px;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(5, 72px);
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 12px;
+      }
+
+      .topbar {
+        align-items: start;
+      }
+
+      .topbar .primary-btn {
+        min-width: 42px;
+        width: 42px;
+        padding: 0;
+      }
+
+      .topbar .primary-btn span {
+        display: none;
+      }
+
+      .hero-copy {
+        padding: 18px;
+      }
+
+      .slot-grid,
+      .countdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .pet-widget {
+        right: 12px;
+        bottom: 12px;
+        grid-template-columns: auto;
+        justify-items: end;
+      }
+
+      .pet-bubble {
+        max-width: 210px;
+        order: -1;
+      }
+
+      .pet-bubble::after {
+        right: 28px;
+        bottom: -7px;
+        transform: rotate(135deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ЕВ</div>
+        <div class="brand-title">
+          <strong>ЕГЭ Вайб</strong>
+          <span>подготовка к ЕГЭ без перегруза</span>
+        </div>
+      </div>
+      <button class="primary-btn" data-open-modal="consult">
+        <i data-lucide="calendar-plus"></i>
+        <span>Первая консультация</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="view active" id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow"><i data-lucide="sparkles"></i> Онлайн-школа с личным маршрутом</span>
+            <h1>ЕГЭ Вайб: учиться легче, когда есть навигатор</h1>
+            <div class="story">
+              <p>Мы помогаем готовиться к экзаменам спокойно и по делу: без хаоса в расписании, бесконечных списков тем и ощущения, что ученик остается один на один с ЕГЭ.</p>
+              <p>У каждого ученика появляется понятный маршрут: что уже получается, где слабые места, какие темы закрывать дальше и как двигаться к результату небольшими шагами.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-btn" data-open-modal="consult"><i data-lucide="calendar-plus"></i> Первая консультация</button>
+              <button class="secondary-btn" data-jump="check"><i data-lucide="activity"></i> Проверить уровень</button>
+            </div>
+            <div class="pill-row">
+              <span class="pill">ЕГЭ по обществознанию</span>
+            </div>
+            <div class="method-list">
+              <div class="method-item">
+                <i data-lucide="book-open"></i>
+                <div>
+                  <h3>Индивидуальные занятия по другим предметам</h3>
+                  <div class="pill-row">
+                    <span class="pill">Русский язык</span>
+                    <span class="pill">Математика</span>
+                    <span class="pill">Профориентация</span>
+                    <span class="pill">Разбор учебного маршрута</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-photo">
+            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80" alt="Ученики работают вместе за учебным столом">
+            <div class="photo-badge">
+              <div class="badge-icon"><i data-lucide="graduation-cap"></i></div>
+              <div>
+                <strong>Фокус на результате</strong>
+                <p class="muted">индивидуальный подход, понятная подача и спокойный темп подготовки</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <article class="metric">
+            <span>До старта ЕГЭ</span>
+            <strong id="daysMetric">0</strong>
+            <span>дней по текущей дате экзамена</span>
+          </article>
+          <article class="metric">
+            <span>Тестовый формат</span>
+            <strong>20</strong>
+            <span>минут на быструю самопроверку</span>
+          </article>
+          <article class="metric">
+            <span>Маршрут</span>
+            <strong>1</strong>
+            <span>личный навигатор по темам, срокам и цели</span>
+          </article>
+        </div>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Что хорошего в школе</h2>
+              <p class="muted">Не просто занятия, а сопровождение, в котором ученик понимает, что делать дальше</p>
+            </div>
+          </div>
+          <div class="grid three">
+            <article class="action-card accent-card">
+              <div class="card-icon"><i data-lucide="user-check"></i></div>
+              <h3>Индивидуальный подход</h3>
+              <p class="muted">Преподаватель смотрит на уровень, темп, характер ошибок и цель ученика, а не ведет всех по одному шаблону.</p>
+            </article>
+            <article class="action-card accent-card">
+              <div class="card-icon"><i data-lucide="route"></i></div>
+              <h3>Навигатор подготовки</h3>
+              <p class="muted">Ученик видит не абстрактное "готовиться больше", а конкретные темы, шаги и ближайшую точку контроля.</p>
+            </article>
+            <article class="action-card accent-card">
+              <div class="card-icon"><i data-lucide="message-circle-heart"></i></div>
+              <h3>Легкая подача материала</h3>
+              <p class="muted">Сложные темы разбираются простым языком, через примеры, схемы и понятные связки между заданиями.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="lesson-card">
+            <h2>Как проходит подготовка</h2>
+            <div class="method-list">
+              <div class="method-item">
+                <i data-lucide="search-check"></i>
+                <p><strong>Сначала диагностика.</strong> Определяем уровень, цель, сроки и темы, которые дают самый быстрый прирост.</p>
+              </div>
+              <div class="method-item">
+                <i data-lucide="map"></i>
+                <p><strong>Потом личный маршрут.</strong> Ученик понимает, какие темы повторить, какие задания тренировать и когда проверить результат.</p>
+              </div>
+              <div class="method-item">
+                <i data-lucide="sparkle"></i>
+                <p><strong>Материал подается легко.</strong> Без академической тяжести: через живые объяснения, ассоциации, практику и разбор ошибок.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Навигатор по сайту</h2>
+              <p class="muted">Когда познакомились со школой, можно перейти к нужному действию</p>
+            </div>
+          </div>
+          <div class="grid three">
+            <article class="action-card navigator-card">
+              <div class="card-icon"><i data-lucide="calendar-days"></i></div>
+              <h3>Занятия</h3>
+              <p class="muted">Выбрать предмет, день недели и время.</p>
+              <button class="secondary-btn" data-jump="booking">Перейти</button>
+            </article>
+            <article class="action-card navigator-card">
+              <div class="card-icon"><i data-lucide="clipboard-check"></i></div>
+              <h3>Проверка</h3>
+              <p class="muted">Оценить текущий уровень и увидеть риск.</p>
+              <button class="secondary-btn" data-jump="check">Перейти</button>
+            </article>
+            <article class="action-card navigator-card">
+              <div class="card-icon"><i data-lucide="messages-square"></i></div>
+              <h3>Отзывы</h3>
+              <p class="muted">Посмотреть впечатления о методике и преподавателе.</p>
+              <button class="secondary-btn" data-jump="reviews">Перейти</button>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="booking">
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2>Выбор занятия</h2>
+              <p class="muted">Первый прототип выбора дня и времени для индивидуального урока</p>
+            </div>
+            <button class="primary-btn" data-open-modal="consult"><i data-lucide="user-plus"></i> Первая консультация</button>
+          </div>
+          <div class="lesson-card">
+            <h3>Предмет</h3>
+            <div class="slot-grid" data-choice-group="subject">
+              <button class="choice-btn selected" data-value="Обществознание">Обществознание</button>
+              <button class="choice-btn" data-value="Русский язык">Русский язык</button>
+              <button class="choice-btn" data-value="Математика">Математика</button>
+              <button class="choice-btn" data-value="Профориентация">Профориентация</button>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <h3>День недели</h3>
+            <div class="slot-grid" data-choice-group="day">
+              <button class="choice-btn selected" data-value="Понедельник">Пн</button>
+              <button class="choice-btn" data-value="Вторник">Вт</button>
+              <button class="choice-btn" data-value="Среда">Ср</button>
+              <button class="choice-btn" data-value="Четверг">Чт</button>
+              <button class="choice-btn" data-value="Пятница">Пт</button>
+              <button class="choice-btn" data-value="Суббота">Сб</button>
+              <button class="choice-btn" data-value="Воскресенье">Вс</button>
+            </div>
+          </div>
+          <div class="lesson-card">
+            <h3>Время</h3>
+            <div class="slot-grid" data-choice-group="time">
+              <button class="choice-btn selected" data-value="13:00-14:20">13:00</button>
+              <button class="choice-btn" data-value="14:30-15:50">14:30</button>
+              <button class="choice-btn" data-value="16:00-17:20">16:00</button>
+              <button class="choice-btn" data-value="17:30-18:50">17:30</button>
+            </div>
+            <button class="primary-btn" id="confirmLesson"><i data-lucide="check-circle-2"></i> Подтвердить выбор</button>
+            <p class="muted" id="bookingSummary">Выбрано: Обществознание, Понедельник, 13:00-14:20</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="check">
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2>Самопроверка и шансы на ЕГЭ</h2>
+              <p class="muted">Короткая диагностика помогает понять, с чего начать индивидуальный маршрут</p>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="lesson-card">
+              <h3>До ЕГЭ осталось</h3>
+              <div class="countdown" id="countdown"></div>
+              <p class="muted">Дата экзамена настраивается после публикации официального расписания.</p>
+            </div>
+            <div class="lesson-card score-panel">
+              <h3>Калькулятор баллов</h3>
+              <label class="range-line">
+                <span class="range-top"><span>Русский язык</span><span id="rusVal">70</span></span>
+                <input type="range" min="0" max="100" value="70" id="rus">
+              </label>
+              <label class="range-line">
+                <span class="range-top"><span>Математика</span><span id="mathVal">60</span></span>
+                <input type="range" min="0" max="100" value="60" id="math">
+              </label>
+              <label class="range-line">
+                <span class="range-top"><span>Обществознание</span><span id="socVal">55</span></span>
+                <input type="range" min="0" max="100" value="55" id="soc">
+              </label>
+              <div class="score-result">
+                <div>
+                  <p class="muted">Сумма баллов</p>
+                  <strong id="scoreTotal">185</strong>
+                </div>
+                <button class="secondary-btn" data-open-modal="consult">Разобрать план</button>
+              </div>
+              <p id="scoreVerdict" class="muted">Нужно усилить подготовку и закрыть слабые темы.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="career">
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2>Профориентация</h2>
+              <p class="muted">Первичная диагностика интересов и направлений</p>
+            </div>
+          </div>
+          <div class="grid two">
+            <article class="profile-card">
+              <h3>Выберите, что ближе</h3>
+              <div class="form-grid" data-choice-group="career">
+                <button class="choice-btn selected" data-value="Право, общество, коммуникации">Право и общество</button>
+                <button class="choice-btn" data-value="Экономика, финансы, аналитика">Экономика и аналитика</button>
+                <button class="choice-btn" data-value="Психология, образование, люди">Психология и люди</button>
+                <button class="choice-btn" data-value="IT, данные, цифровые продукты">IT и данные</button>
+              </div>
+              <button class="primary-btn" id="careerResultBtn"><i data-lucide="compass"></i> Показать направление</button>
+            </article>
+            <article class="profile-card">
+              <h3>Рекомендация</h3>
+              <p id="careerResult" class="lead">Пока выбрано: право, общество, коммуникации. Можно начать с консультации и карты вузов.</p>
+              <button class="secondary-btn" data-open-modal="career">Записаться на профориентацию</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="reviews">
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2>Отзывы и результаты</h2>
+              <p class="muted">Общие впечатления о методике, подаче материала и работе преподавателя</p>
+            </div>
+            <button class="primary-btn" data-open-modal="review"><i data-lucide="message-circle-plus"></i> Добавить отзыв</button>
+          </div>
+          <div class="grid two" id="reviewsList">
+            <article class="review-card">
+              <div class="review-top">
+                <strong>Аня, мама ученицы</strong>
+                <span class="stars">5/5</span>
+              </div>
+              <p class="muted">Нравится, что преподаватель объясняет спокойно и понятно, а после занятий есть ощущение движения, а не просто "прошли тему".</p>
+            </article>
+            <article class="review-card">
+              <div class="review-top">
+                <strong>Настя, ученица</strong>
+                <span class="stars">5/5</span>
+              </div>
+              <p class="muted">Материал стал восприниматься легче: сложные темы разбираются на примерах, и понятно, какие ошибки нужно исправлять.</p>
+            </article>
+            <article class="review-card">
+              <div class="review-top">
+                <strong>Родитель ученика 10 класса</strong>
+                <span class="stars">5/5</span>
+              </div>
+              <p class="muted">Ценно, что подготовка не превращается в давление. Есть маршрут, регулярность и человеческое объяснение, зачем нужен каждый шаг.</p>
+            </article>
+            <article class="review-card">
+              <div class="review-top">
+                <strong>Ученица 11 класса</strong>
+                <span class="stars">5/5</span>
+              </div>
+              <p class="muted">Преподаватель умеет объяснять без лишней сложности. После разбора становится понятно, как думать в задании, а не просто что выучить.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs" aria-label="Навигатор по сайту">
+      <button class="tab-btn active" data-tab="home"><i data-lucide="home"></i> Главная</button>
+      <button class="tab-btn" data-tab="booking"><i data-lucide="calendar-days"></i> Занятия</button>
+      <button class="tab-btn" data-tab="check"><i data-lucide="clipboard-check"></i> Проверка</button>
+      <button class="tab-btn" data-tab="career"><i data-lucide="compass"></i> Профиль</button>
+      <button class="tab-btn" data-tab="reviews"><i data-lucide="messages-square"></i> Отзывы</button>
+    </nav>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h2 id="modalTitle">Заявка</h2>
+        <button class="icon-btn" id="closeModal" aria-label="Закрыть"><i data-lucide="x"></i></button>
+      </div>
+      <form class="form-grid" id="leadForm">
+        <label class="field">
+          <span>Имя</span>
+          <input name="name" required placeholder="Как к вам обращаться">
+        </label>
+        <label class="field">
+          <span>Телефон или Telegram</span>
+          <input name="contact" required placeholder="+7 или @username">
+        </label>
+        <label class="field" id="reviewField" hidden>
+          <span>Отзыв</span>
+          <textarea name="review" placeholder="Что понравилось или что было полезно"></textarea>
+        </label>
+        <div class="grid two" id="consultFields">
+          <label class="field">
+            <span>Класс</span>
+            <select name="grade">
+              <option value="">Выберите класс</option>
+              <option>8 класс</option>
+              <option>9 класс</option>
+              <option>10 класс</option>
+              <option>11 класс</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Предмет</span>
+            <select name="subject">
+              <option value="">Выберите предмет</option>
+              <option>Обществознание</option>
+              <option>Русский язык</option>
+              <option>Математика</option>
+              <option>Профориентация</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Цель</span>
+            <select name="goal">
+              <option value="">Что важно сейчас</option>
+              <option>Понять уровень</option>
+              <option>Составить план подготовки</option>
+              <option>Подтянуть слабые темы</option>
+              <option>Подготовиться к пробнику</option>
+              <option>Выбрать предметы и направление</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Удобное время</span>
+            <select name="preferred_time">
+              <option value="">Когда удобно</option>
+              <option>Будни после 13:00</option>
+              <option>Будни после 16:00</option>
+              <option>Вечером после 18:00</option>
+              <option>В выходные</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" id="commentField">
+          <span>Дополнительно</span>
+          <textarea name="comment" placeholder="Можно написать важную деталь, если она есть"></textarea>
+        </label>
+        <button class="primary-btn" type="submit"><i data-lucide="send"></i> Отправить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <div class="pet-widget visible attention" id="petWidget" aria-live="polite">
+    <div class="pet-bubble" id="petMessage">Мяу, я рядом. Выберите действие, и я помогу.</div>
+    <div class="pet" aria-hidden="true">
+      <div class="pet-ear left"></div>
+      <div class="pet-ear right"></div>
+      <div class="pet-tail"></div>
+      <div class="pet-arm left"></div>
+      <div class="pet-arm right"></div>
+      <div class="pet-body"></div>
+      <div class="pet-face">
+        <div class="pet-mouth"></div>
+      </div>
+      <div class="pet-whiskers"></div>
+      <div class="pet-keyboard"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const state = {
+      subject: 'Обществознание',
+      day: 'Понедельник',
+      time: '13:00-14:20',
+      career: 'Право, общество, коммуникации',
+      modalType: 'consult'
+    };
+
+    const egeDate = new Date('2027-06-01T00:00:00+03:00');
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    const petWidget = document.getElementById('petWidget');
+    const petMessage = document.getElementById('petMessage');
+    let petTimer = null;
+
+    function setPetState(stateName, message, duration = 2600) {
+      if (!petWidget || !petMessage) return;
+      clearTimeout(petTimer);
+      petMessage.textContent = message;
+      petWidget.classList.remove('typing', 'attention', 'success');
+      petWidget.classList.add('visible', stateName);
+      if (duration) {
+        petTimer = setTimeout(() => {
+          petWidget.classList.remove('typing', 'success');
+          petWidget.classList.add('attention');
+          petMessage.textContent = 'Мяу, я рядом. Можно выбрать занятие или оставить заявку.';
+        }, duration);
+      }
+    }
+
+    function startPetTyping(message = 'Печатаю и сохраняю...') {
+      setPetState('typing', message, 0);
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach((button) => {
+        button.classList.toggle('active', button.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.view').forEach((view) => {
+        view.classList.toggle('active', view.id === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((button) => {
+      button.addEventListener('click', () => activateTab(button.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-jump]').forEach((button) => {
+      button.addEventListener('click', () => activateTab(button.dataset.jump));
+    });
+
+    document.querySelectorAll('[data-choice-group]').forEach((group) => {
+      group.addEventListener('click', (event) => {
+        const button = event.target.closest('.choice-btn');
+        if (!button) return;
+        group.querySelectorAll('.choice-btn').forEach((item) => item.classList.remove('selected'));
+        button.classList.add('selected');
+        state[group.dataset.choiceGroup] = button.dataset.value;
+        updateBookingSummary();
+      });
+    });
+
+    function updateBookingSummary() {
+      document.getElementById('bookingSummary').textContent =
+        `Выбрано: ${state.subject}, ${state.day}, ${state.time}`;
+    }
+
+    document.getElementById('confirmLesson').addEventListener('click', () => {
+      startPetTyping('Сохраняю выбранное занятие...');
+      const payload = {
+        type: 'lesson_request',
+        subject: state.subject,
+        day: state.day,
+        time: state.time
+      };
+      setTimeout(() => {
+        if (tg) tg.sendData(JSON.stringify(payload));
+        showToast('Выбор занятия сохранен для теста');
+        setPetState('success', 'Мур! Выбор занятия сохранен.', 3200);
+      }, 450);
+    });
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = egeDate.getTime() - now.getTime();
+      const safeDiff = Math.max(diff, 0);
+      const days = Math.floor(safeDiff / 86400000);
+      const hours = Math.floor((safeDiff % 86400000) / 3600000);
+      const minutes = Math.floor((safeDiff % 3600000) / 60000);
+      const seconds = Math.floor((safeDiff % 60000) / 1000);
+
+      document.getElementById('daysMetric').textContent = days;
+      document.getElementById('countdown').innerHTML = [
+        ['дней', days],
+        ['часов', hours],
+        ['минут', minutes],
+        ['секунд', seconds]
+      ].map(([label, value]) => (
+        `<div class="time-cell"><strong>${value}</strong><span>${label}</span></div>`
+      )).join('');
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    const sliders = ['rus', 'math', 'soc'];
+    const labels = { rus: 'rusVal', math: 'mathVal', soc: 'socVal' };
+
+    function updateScore() {
+      let total = 0;
+      sliders.forEach((id) => {
+        const value = Number(document.getElementById(id).value);
+        document.getElementById(labels[id]).textContent = value;
+        total += value;
+      });
+      document.getElementById('scoreTotal').textContent = total;
+      const verdict = document.getElementById('scoreVerdict');
+      if (total >= 270) {
+        verdict.textContent = 'Сильная позиция. Важно удержать темп и не потерять баллы на типовых ошибках.';
+      } else if (total >= 210) {
+        verdict.textContent = 'Есть рабочая база. Нужен план по слабым темам и регулярные пробники.';
+      } else {
+        verdict.textContent = 'Высокий риск. Стоит начать с диагностики и короткого плана на 2 недели.';
+      }
+    }
+
+    sliders.forEach((id) => document.getElementById(id).addEventListener('input', updateScore));
+    updateScore();
+
+    document.querySelectorAll('.quiz-option').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.quiz-option').forEach((item) => {
+          item.classList.remove('correct', 'wrong');
+        });
+        const correct = button.dataset.correct === 'true';
+        button.classList.add(correct ? 'correct' : 'wrong');
+        document.getElementById('quizResult').textContent = correct
+          ? 'Верно: результат дают пробники, разбор ошибок и понятный маршрут.'
+          : 'Почти, но главный ориентир - пробники, ошибки и план закрытия тем.';
+      });
+    });
+
+    document.getElementById('careerResultBtn').addEventListener('click', () => {
+      document.getElementById('careerResult').textContent =
+        `Выбран вектор: ${state.career}. На консультации можно собрать карту предметов, вузов и профессий.`;
+      showToast('Направление обновлено');
+      setPetState('attention', 'Отлично. Теперь можно записаться на профориентацию.', 3600);
+    });
+
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const reviewField = document.getElementById('reviewField');
+    const consultFields = document.getElementById('consultFields');
+    const commentField = document.getElementById('commentField');
+
+    document.querySelectorAll('[data-open-modal]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.modalType = button.dataset.openModal;
+        const title = {
+          consult: 'Первая консультация',
+          career: 'Профориентация',
+          review: 'Добавить отзыв'
+        }[state.modalType] || 'Заявка';
+        modalTitle.textContent = title;
+        reviewField.hidden = state.modalType !== 'review';
+        consultFields.hidden = state.modalType === 'review';
+        commentField.hidden = state.modalType === 'review';
+        modal.classList.add('open');
+        setPetState('attention', 'Заполните пару полей, я подскажу момент отправки.', 3600);
+      });
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      modal.classList.remove('open');
+      setPetState('attention', 'Хорошо, можно вернуться к выбору раздела.', 2600);
+    });
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        modal.classList.remove('open');
+        setPetState('attention', 'Я здесь, если понадобится заявка или запись.', 2600);
+      }
+    });
+
+    document.getElementById('leadForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      startPetTyping('Печатаю заявку и сохраняю...');
+      const formData = new FormData(event.target);
+      const payload = Object.fromEntries(formData.entries());
+      payload.type = state.modalType;
+      payload.created_at = new Date().toISOString();
+
+      if (state.modalType === 'review' && payload.review) {
+        const card = document.createElement('article');
+        card.className = 'review-card';
+        card.innerHTML = `
+          <div class="review-top">
+            <strong>${payload.name}</strong>
+            <span class="stars">5/5</span>
+          </div>
+          <p class="muted">${payload.review}</p>
+        `;
+        document.getElementById('reviewsList').prepend(card);
+      }
+
+      const saved = JSON.parse(localStorage.getItem('vipSchoolMiniAppLeads') || '[]');
+      saved.push(payload);
+      localStorage.setItem('vipSchoolMiniAppLeads', JSON.stringify(saved));
+      if (tg) tg.sendData(JSON.stringify(payload));
+
+      event.target.reset();
+      modal.classList.remove('open');
+      setTimeout(() => {
+        showToast('Данные сохранены в прототипе');
+        setPetState('success', 'Мур! Запись создана, я всё сохранил.', 3400);
+      }, 550);
+    });
+
+    updateBookingSummary();
+    setTimeout(() => {
+      setPetState('attention', 'Мяу, выберите раздел или оставьте заявку на консультацию.', 3600);
+    }, 900);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
